@@ -120,3 +120,19 @@ def test_tenants_settlements_creation():
     tenants_settlements = manager.create_tenants_settlements(apartment_settlement)
     assert isinstance(tenants_settlements, list)
     assert len(tenants_settlements) == 0
+
+def test_generate_apartment_events_report_filters_events():
+    manager = Manager(Parameters())
+    manager.load_additional_data()
+    manager.apartment_events[0].solved = True
+
+    unsolved = manager.generate_apartment_events_report("apart-polanka")
+    all_events = manager.generate_apartment_events_report(
+        "apart-polanka", only_unsolved=False
+    )
+
+    assert len(unsolved) == 2
+    assert len(all_events) == 3
+
+    with pytest.raises(ValueError):
+        manager.generate_apartment_events_report("nieistniejace")
